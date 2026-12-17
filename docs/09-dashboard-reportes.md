@@ -59,3 +59,33 @@ Ambos escriben en el proyecto `src/<proj>/handlers/dashboard/{controller,model,v
 | Fuente sin `-d` | Escaneo del proyecto | Migraciones del proyecto |
 | Validación IA | Contra BD real | Contra BD real |
 | Dónde acaba | `handlers/dashboard/{controller,model,view}.clj` | `reports/<nombre>/{controller,model,view}.clj` |
+
+## 5. Panel de la inmobiliaria (`GET /panel`)
+
+Página **operativa** (no solo lectura) para el día a día de la inmobiliaria: concentra en una sola pantalla los movimientos que haría un posible cliente (pedir información, comprar, rentar) sin recorrer los grids de `/admin`.
+
+- **Fuente canónica:** `src/re/handlers/panel/{controller,model,view}.clj`, rutas en `src/re/routes/proutes.clj`.
+- **Menú:** ítem `PANEL` (`src/re/menu.clj`, `custom-nav-links`, derechos `"U"`).
+
+Qué contiene:
+
+| Zona | Qué hace |
+|------|----------|
+| 6 KPIs | Propiedades activas, citas hoy, ofertas por decidir, clientes del mes, contratos activos, pagos por cobrar → cada uno enlaza a su grid |
+| **Agenda** | Citas `programada`/`confirmada` hasta 7 días; las atrasadas se marcan en rojo. Un clic las mueve a **Realizada** o **Cancelada** |
+| **Ofertas por decidir** | Ofertas `pendiente`; un clic las mueve a **Aceptada** o **Rechazada** |
+| **Altas rápidas** | 3 forms: registrar cliente, agendar cita, registrar oferta |
+| **Propiedades disponibles** | Cards de `disponible`/`reservado` con precio, CP, agente y acceso al formulario de edición |
+
+Rutas (todas con CSRF vía `re.web.csrf/csrf-field`):
+
+| Ruta | Método | Handler |
+|------|--------|---------|
+| `/panel` | GET | `panel/main` |
+| `/panel/cliente` | POST | `panel/nuevo-cliente` |
+| `/panel/cita` | POST | `panel/nueva-cita` |
+| `/panel/oferta` | POST | `panel/nueva-oferta` |
+| `/panel/cita-estado` | POST | `panel/cita-estado` |
+| `/panel/oferta-estado` | POST | `panel/oferta-estado` |
+
+Los POST exitosos hacen **redirect a `/panel`** (PRG); si la validación o el guardado fallan, se vuelve a renderizar el panel con una alerta (no hay página de error). El modelo usa `crud/process-regular-form` para los altas y `crud/Save` para mover estatus.

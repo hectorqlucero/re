@@ -1,0 +1,47 @@
+{:entity :contratos
+ :title "Contratos"
+ :table "contratos"
+ :connection :default
+ :rights ["U" "A" "S"]
+ :mode :parameter-driven
+ :menu-order 999
+ :menu-icon "bi bi-table"
+
+ :fields [{:id :id :label "ID" :type :hidden}
+          {:id :propiedad_id :label "Propiedad" :type :fk :fk :propiedades :fk-field [:titulo] :fk-can-create? true :required? true :hidden-in-grid? true}
+          {:id :propiedad_titulo :label "Propiedad" :type :text :grid-only? true}
+          {:id :cliente_id :label "Cliente" :type :hidden}
+          {:id :agente_id :label "Agente" :type :fk :fk :agentes :fk-field [:nombre] :fk-can-create? true :hidden-in-grid? true}
+          {:id :agente_nombre :label "Agente" :type :text :grid-only? true}
+          {:id :tipo :label "Tipo" :type :select :options [{:value "venta" :label "Venta"}
+                                                           {:value "renta" :label "Renta"}] :required? true}
+          {:id :monto :label "Monto" :type :decimal :required? true}
+          {:id :moneda :label "Moneda" :type :text :placeholder "Moneda..."}
+          {:id :fecha_inicio :label "Fecha Inicio" :type :date}
+          {:id :fecha_fin :label "Fecha Fin" :type :date}
+          {:id :deposito :label "Deposito" :type :decimal}
+          {:id :estatus :label "Estatus" :type :select :options [{:value "borrador" :label "Borrador"}
+                                                                 {:value "activo" :label "Activo"}
+                                                                 {:value "finalizado" :label "Finalizado"}
+                                                                 {:value "cancelado" :label "Cancelado"}]}
+          {:id :notas :label "Notas" :type :textarea :placeholder "Notas..."}
+          {:id :fecha_creacion :label "Fecha Creacion" :type :hidden}]
+
+ :queries {:list "SELECT con.*, age.nombre as agente_nombre, pro.titulo as propiedad_titulo FROM contratos con LEFT JOIN agentes age ON con.agente_id = age.id LEFT JOIN propiedades pro ON con.propiedad_id = pro.id ORDER BY con.id DESC"
+           :get "SELECT * FROM contratos WHERE id = ?"}
+
+ :actions {:new true :edit true :delete true}
+
+ :hooks {:before-load :re.hooks.contratos/before-load
+         :after-load :re.hooks.contratos/after-load
+         :before-save :re.hooks.contratos/before-save
+         :after-save :re.hooks.contratos/after-save
+         :before-delete :re.hooks.contratos/before-delete
+         :after-delete :re.hooks.contratos/after-delete}
+
+ :subgrids [{:entity :pagos
+             :title "Pagos"
+             :foreign-key :contrato_id
+             :icon "bi bi-list-ul"
+             :label "Pagos"
+             :relationship-type :one-to-many}]}

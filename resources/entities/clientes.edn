@@ -1,0 +1,56 @@
+{:entity :clientes
+ :title "Clientes"
+ :table "clientes"
+ :connection :default
+ :rights ["U" "A" "S"]
+ :mode :parameter-driven
+ :menu-order 999
+ :menu-icon "bi bi-person"
+
+ :fields [{:id :id :label "ID" :type :hidden}
+          {:id :nombre :label "Nombre" :type :text :required? true :placeholder "Nombre..."}
+          {:id :apellidos :label "Apellidos" :type :text :required? true :placeholder "Apellidos..."}
+          {:id :rfc :label "Rfc" :type :text :placeholder "Rfc..."}
+          {:id :curp :label "Curp" :type :text :placeholder "Curp..."}
+          {:id :email :label "Email" :type :email :placeholder "user@example.com"}
+          {:id :telefono :label "Telefono" :type :text :placeholder "Telefono..."}
+          {:id :celular :label "Celular" :type :text :placeholder "Celular..."}
+          {:id :tipo :label "Tipo" :type :select :options [{:value "comprador" :label "Comprador"}
+                                                           {:value "arrendatario" :label "Arrendatario"}
+                                                           {:value "inversionista" :label "Inversionista"}
+                                                           {:value "proveedor" :label "Proveedor"}]}
+          {:id :notas :label "Notas" :type :textarea :placeholder "Notas..."}
+          {:id :activo :label "Activo" :type :radio :options [{:id "activoT" :value "T" :label "Activo"}
+                                                              {:id "activoF" :value "F" :label "Inactivo"}]}
+          {:id :fecha_registro :label "Fecha Registro" :type :date}]
+
+ :queries {:list "SELECT * FROM clientes ORDER BY id DESC"
+           :get "SELECT * FROM clientes WHERE id = ?"}
+
+ :actions {:new true :edit true :delete true}
+
+ :hooks {:before-load :re.hooks.clientes/before-load
+         :after-load :re.hooks.clientes/after-load
+         :before-save :re.hooks.clientes/before-save
+         :after-save :re.hooks.clientes/after-save
+         :before-delete :re.hooks.clientes/before-delete
+         :after-delete :re.hooks.clientes/after-delete}
+
+ :subgrids [{:entity :citas
+             :title "Citas"
+             :foreign-key :cliente_id
+             :icon "bi bi-list-ul"
+             :label "Citas"
+             :relationship-type :one-to-many}
+            {:entity :contratos
+             :title "Contratos"
+             :foreign-key :cliente_id
+             :icon "bi bi-list-ul"
+             :label "Contratos"
+             :relationship-type :one-to-many}
+            {:entity :ofertas
+             :title "Ofertas"
+             :foreign-key :cliente_id
+             :icon "bi bi-list-ul"
+             :label "Ofertas"
+             :relationship-type :one-to-many}]}

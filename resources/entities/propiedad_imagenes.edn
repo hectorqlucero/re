@@ -1,0 +1,29 @@
+{:entity :propiedad_imagenes
+ :title "Propiedad Imagenes"
+ :table "propiedad_imagenes"
+ :connection :default
+ :rights ["U" "A" "S"]
+ :mode :parameter-driven
+ :menu-order 999
+ :menu-hidden true
+ :menu-icon "bi bi-image"
+
+ :fields [{:id :id :label "ID" :type :hidden}
+          {:id :propiedad_id :label "Propiedad" :type :hidden}
+          {:id :imagen :label "Imagen" :type :file}
+          {:id :descripcion :label "Descripcion" :type :textarea :placeholder "Descripcion..."}
+          {:id :orden :label "Orden" :type :number}
+          {:id :principal :label "Principal" :type :radio :options [{:id "principalT" :value "T" :label "Pricipal"}
+                                                                    {:id "principalF" :value "F" :label "No Principal"}]}]
+
+ :queries {:list "SELECT * FROM propiedad_imagenes ORDER BY id DESC"
+           :get "SELECT * FROM propiedad_imagenes WHERE id = ?"}
+
+ :actions {:new true :edit true :delete true}
+
+ :hooks {:before-load :re.hooks.propiedad-imagenes/before-load
+         :after-load :re.hooks.propiedad-imagenes/after-load
+         :before-save :re.hooks.propiedad-imagenes/before-save
+         :after-save :re.hooks.propiedad-imagenes/after-save
+         :before-delete :re.hooks.propiedad-imagenes/before-delete
+         :after-delete :re.hooks.propiedad-imagenes/after-delete}}

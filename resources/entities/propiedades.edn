@@ -1,0 +1,85 @@
+{:entity :propiedades
+ :title "Propiedades"
+ :table "propiedades"
+ :connection :default
+ :rights ["U" "A" "S"]
+ :mode :parameter-driven
+ :menu-order 999
+ :menu-icon "bi bi-table"
+
+ :fields [{:id :id :label "ID" :type :hidden}
+          {:id :titulo :label "Titulo" :type :textarea :required? true :placeholder "Titulo..."}
+          {:id :descripcion :label "Descripcion" :type :textarea :placeholder "Descripcion..."}
+          {:id :tipo :label "Tipo" :type :select :options [{:value "casa" :label "Casa"}
+                                                           {:value "departamento" :label "Departamento"}
+                                                           {:value "terreno" :label "Terreno"}
+                                                           {:value "local" :label "Local"}
+                                                           {:value "oficina" :label "Oficina"}
+                                                           {:value "bodega" :label "Bodega"}]}
+          {:id :operacion :label "Operacion" :type :select :options [{:value "venta" :label "Venta"}
+                                                                     {:value "renta" :label "Renta"}]}
+          {:id :precio :label "Precio" :type :decimal}
+          {:id :moneda :label "Moneda" :type :text :placeholder "Moneda..."}
+          {:id :estado_id :label "Estado" :type :fk :fk :estados :fk-field [:nombre] :fk-can-create? true :hidden-in-grid? true}
+          {:id :estado_nombre :label "Estado" :type :text :grid-only? true}
+          {:id :ciudad :label "Ciudad" :type :text :placeholder "Ciudad..."}
+          {:id :colonia :label "Colonia" :type :text :placeholder "Colonia..."}
+          {:id :calle :label "Calle" :type :text :placeholder "Calle..."}
+          {:id :numero :label "Numero" :type :text :placeholder "Numero..."}
+          {:id :codigo_postal :label "Codigo Postal" :type :text :placeholder "Codigo Postal..."}
+          {:id :lat :label "Lat" :type :decimal}
+          {:id :lng :label "Lng" :type :decimal}
+          {:id :recamaras :label "Recamaras" :type :number}
+          {:id :banos :label "Banos" :type :number}
+          {:id :medio_banos :label "Medio Banos" :type :decimal}
+          {:id :estacionamientos :label "Estacionamientos" :type :number}
+          {:id :metros_construccion :label "Metros Construccion" :type :decimal}
+          {:id :metros_terreno :label "Metros Terreno" :type :decimal}
+          {:id :antiguedad_anios :label "Antiguedad Anios" :type :number}
+          {:id :estatus :label "Estatus" :type :select :options [{:value "disponible" :label "Disponible"}
+                                                                 {:value "reservado" :label "Reservado"}
+                                                                 {:value "vendido" :label "Vendido"}
+                                                                 {:value "arrendado" :label "Arrendado"}
+                                                                 {:value "baja" :label "Baja"}]}
+          {:id :agente_id :label "Agente" :type :fk :fk :agentes :fk-field [:nombre] :fk-can-create? true :hidden-in-grid? true}
+          {:id :agente_nombre :label "Agente" :type :text :grid-only? true}
+          {:id :fecha_publicacion :label "Fecha Publicacion" :type :date}
+          {:id :fecha_alta :label "Fecha Alta" :type :date}
+          {:id :notas :label "Notas" :type :textarea :placeholder "Notas..."}]
+
+ :queries {:list "SELECT pro.*, age.nombre as agente_nombre, est.nombre as estado_nombre FROM propiedades pro LEFT JOIN agentes age ON pro.agente_id = age.id LEFT JOIN estados est ON pro.estado_id = est.id ORDER BY pro.id DESC"
+           :get "SELECT * FROM propiedades WHERE id = ?"}
+
+ :actions {:new true :edit true :delete true}
+
+ :hooks {:before-load :re.hooks.propiedades/before-load
+         :after-load :re.hooks.propiedades/after-load
+         :before-save :re.hooks.propiedades/before-save
+         :after-save :re.hooks.propiedades/after-save
+         :before-delete :re.hooks.propiedades/before-delete
+         :after-delete :re.hooks.propiedades/after-delete}
+
+ :subgrids [{:entity :citas
+             :title "Citas"
+             :foreign-key :propiedad_id
+             :icon "bi bi-list-ul"
+             :label "Citas"
+             :relationship-type :one-to-many}
+            {:entity :contratos
+             :title "Contratos"
+             :foreign-key :propiedad_id
+             :icon "bi bi-list-ul"
+             :label "Contratos"
+             :relationship-type :one-to-many}
+            {:entity :ofertas
+             :title "Ofertas"
+             :foreign-key :propiedad_id
+             :icon "bi bi-list-ul"
+             :label "Ofertas"
+             :relationship-type :one-to-many}
+            {:entity :propiedad_imagenes
+             :title "Propiedad Imagenes"
+             :foreign-key :propiedad_id
+             :icon "bi bi-list-ul"
+             :label "Propiedad Imagenes"
+             :relationship-type :one-to-many}]}

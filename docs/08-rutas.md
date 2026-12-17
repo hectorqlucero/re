@@ -39,6 +39,20 @@ proutes          (wrap-login)                            ; — ruta legacy —
 | `/change/password` | GET/POST | Cambiar contraseña |
 | `/home/temp-password` | GET/POST | Usar/temporal del correo |
 
+### Panel, dashboard y reportes (`proutes`)
+
+| Ruta | Método | Descripción |
+|------|--------|-------------|
+| `/dashboard` | GET | Dashboard genérico (conteo por tabla) |
+| `/panel` | GET | **Panel de la inmobiliaria** — ver [09-dashboard-reportes.md](09-dashboard-reportes.md) |
+| `/panel/cliente` | POST | Registrar un posible cliente |
+| `/panel/cita` | POST | Agendar una cita/visita |
+| `/panel/oferta` | POST | Registrar una oferta |
+| `/panel/cita-estado` | POST | Mover estatus de una cita |
+| `/panel/oferta-estado` | POST | Mover estatus de una oferta |
+| `/reports/users` | GET | Reporte de usuarios |
+| `/reports/audit-log` | GET | Bitácora |
+
 ### Motor (`engine-routes` bajo `/admin/:entity`)
 
 | Ruta | Descripción |

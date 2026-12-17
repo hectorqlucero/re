@@ -105,6 +105,13 @@
   (let [d (t/minus (t/today) (t/months months-ago))]
     (format "%04d-%02d-%02d" (t/year d) (t/month d) (min 28 day))))
 
+(defn- date-str-in-days
+  "ISO date string (yyyy-MM-dd) offset `days` from today (negative = past).
+   Keeps demo dates anchored to the day the project is seeded."
+  [days]
+  (let [d (t/plus (t/today) (t/days days))]
+    (format "%04d-%02d-%02d" (t/year d) (t/month d) (t/day d))))
+
 (defn miembros-rows []
   (let [y (seed-year)]
     [{:id 1 :nombre "Juan Pérez García" :email "juan@ejemplo.com" :telefono "555-1001" :activo "T" :fecha_registro (str y "-01-15")}
@@ -341,6 +348,194 @@
     (println "[database] Generating placeholder images for members...")
     (seed-placeholder-images! (miembros-rows) "miembros" :foto)
     (println "[database] Non-user seed completed.")))
+
+;; ----------------------------
+;; Real State — datos de ejemplo de una inmobiliaria en Mexicali, B.C.
+;; Todas las fechas se calculan a partir de hoy, así el demo siempre
+;; se ve vigente (visitas de hoy, contratos a un año, rentas del mes).
+;; ----------------------------
+
+(defn- estado-id
+  "Id de la entidad federativa con el código INEGI indicado (\"BCN\" = Baja California).
+   Se toma de la tabla `estados` que siembra la migración 100."
+  [conn codigo]
+  (let [db* (get crud/dbs conn)]
+    (or (:id (first (crud/Query db* ["SELECT id FROM estados WHERE codigo = ?" codigo])))
+        (throw (ex-info (str "No se encontró el estado " codigo ". Corre `lein migrate` primero.")
+                        {:codigo codigo})))))
+
+(defn agentes-rows []
+  [{:id 1 :nombre "Laura Fernández Gómez"   :email "laura@inmobiliaria.mx"  :telefono "656 611 2045" :activo "T" :fecha_ingreso (date-str-in-days -720)}
+   {:id 2 :nombre "Carlos Mendoza Ruiz"     :email "carlos@inmobiliaria.mx" :telefono "656 611 2046" :activo "T" :fecha_ingreso (date-str-in-days -420)}
+   {:id 3 :nombre "Rocío Delgado Sánchez"   :email "rocio@inmobiliaria.mx"  :telefono "656 611 2047" :activo "T" :fecha_ingreso (date-str-in-days -150)}])
+
+(defn clientes-rows []
+  [{:id 1 :nombre "María Elena" :apellidos "Pérez Ramos"     :rfc "PERM880415K9L" :curp "PERM880415MBCRRN04" :email "maria.perez@correo.mx"  :telefono "656 123 4567" :celular "656 111 2233" :tipo "comprador"     :notas "Busca casa para su familia."        :activo "T" :fecha_registro (date-str-in-days -80)}
+   {:id 2 :nombre "José Luis"   :apellidos "Hernández Díaz"  :rfc "HEDJ750923M45" :curp "HEDJ750923HBCRDL07" :email "jl.hernandez@correo.mx" :telefono "656 123 4568" :celular "656 111 2234" :tipo "arrendatario"  :notas "Inquilino actual de un departamento." :activo "T" :fecha_registro (date-str-in-days -75)}
+   {:id 3 :nombre "Ana Sofía"   :apellidos "Vázquez Mota"    :rfc "VAMA900712P8K" :curp "VAMA900712MBCZCT02" :email "ana.vazquez@correo.mx"  :telefono "656 123 4569" :celular "656 111 2235" :tipo "inversionista" :notas "Compra para rentar a mediano plazo." :activo "T" :fecha_registro (date-str-in-days -60)}
+   {:id 4 :nombre "Roberto Carlos" :apellidos "Salgado Urias" :rfc "SACR820305T2M" :curp "SACR820305HBCRGL09" :email "r.salgado@correo.mx"    :telefono "656 123 4570" :celular "656 111 2236" :tipo "comprador"     :notas "Interesado en terrenos."             :activo "T" :fecha_registro (date-str-in-days -45)}
+   {:id 5 :nombre "Gloria Estela" :apellidos "Campos Luna"   :rfc "CAGL870120QR7" :curp "CAGL870120MBCMPS05" :email "g.campos@correo.mx"     :telefono "656 123 4571" :celular "656 111 2237" :tipo "arrendataria"  :notas "Quiere local para su negocio."       :activo "T" :fecha_registro (date-str-in-days -30)}])
+
+(defn propiedades-rows
+  "Seis inmuebles de Mexicali; `estado-id` es el id de Baja California."
+  [estado-id]
+  [{:id 1 :titulo "Casa en Flores Magón, 3 recámaras"
+    :descripcion "Casa familiar con patio, cochera para 2 autos y área de lavado, a 5 minutos del centro."
+    :tipo "casa" :operacion "venta" :precio 3250000.0 :moneda "MXN"
+    :estado_id estado-id :ciudad "Mexicali" :colonia "Flores Magón"
+    :calle "Av. Lázaro Cárdenas" :numero "1234" :codigo_postal "21220"
+    :lat 32.6611 :lng -115.4011
+    :recamaras 3 :banos 2 :medio_banos 1.0 :estacionamientos 2
+    :metros_construccion 145.0 :metros_terreno 240.0 :antiguedad_anios 12
+    :estatus "disponible" :agente_id 1
+    :fecha_publicacion (date-str-in-days -50) :fecha_alta (date-str-in-days -60)
+    :notas "Se acepta enganche con crédito INFONAVIT."}
+
+   {:id 2 :titulo "Departamento amueblado en el Centro"
+    :descripcion "Departamento de 1 recámara en el centro histórico, ideal para estudiante o profesional joven."
+    :tipo "departamento" :operacion "renta" :precio 14500.0 :moneda "MXN"
+    :estado_id estado-id :ciudad "Mexicali" :colonia "Centro"
+    :calle "Av. Revolución" :numero "812" :codigo_postal "21000"
+    :lat 32.6260 :lng -115.4690
+    :recamaras 1 :banos 1 :medio_banos 1.0 :estacionamientos 1
+    :metros_construccion 62.0 :metros_terreno 62.0 :antiguedad_anios 8
+    :estatus "arrendado" :agente_id 2
+    :fecha_publicacion (date-str-in-days -100) :fecha_alta (date-str-in-days -110)
+    :notas "Incluye mantenimiento mensual."}
+
+   {:id 3 :titulo "Bodega industrial en Primera Sección"
+    :descripcion "Bodega de 420 m² con andén y oficina, sobre vía de acceso a la carretera federal."
+    :tipo "bodega" :operacion "renta" :precio 38000.0 :moneda "MXN"
+    :estado_id estado-id :ciudad "Mexicali" :colonia "Primera Sección"
+    :calle "Calle Obregón" :numero "456" :codigo_postal "21100"
+    :lat 32.5564 :lng -115.4814
+    :recamaras 0 :banos 2 :medio_banos 0.0 :estacionamientos 4
+    :metros_construccion 420.0 :metros_terreno 600.0 :antiguedad_anios 20
+    :estatus "disponible" :agente_id 1
+    :fecha_publicacion (date-str-in-days -25) :fecha_alta (date-str-in-days -30)
+    :notas "Renta por metro cuadrado, contrato mínimo de 12 meses."}
+
+   {:id 4 :titulo "Casa en Corregidora con jardín"
+    :descripcion "Casa de 2 plantas con jardín y azotea, cerca de escuelas y parque."
+    :tipo "casa" :operacion "venta" :precio 2890000.0 :moneda "MXN"
+    :estado_id estado-id :ciudad "Mexicali" :colonia "Corregidora"
+    :calle "Av. Hidalgo" :numero "2075" :codigo_postal "21220"
+    :lat 32.6500 :lng -115.4300
+    :recamaras 3 :banos 3 :medio_banos 1.0 :estacionamientos 1
+    :metros_construccion 168.0 :metros_terreno 200.0 :antiguedad_anios 5
+    :estatus "vendido" :agente_id 3
+    :fecha_publicacion (date-str-in-days -115) :fecha_alta (date-str-in-days -120)
+    :notas "Escritura en proceso con el notario."}
+
+   {:id 5 :titulo "Terreno en Imperial"
+    :descripcion "Terreno plano listo para construir, con luz y agua en la esquina."
+    :tipo "terreno" :operacion "venta" :precio 1750000.0 :moneda "MXN"
+    :estado_id estado-id :ciudad "Mexicali" :colonia "Imperial"
+    :calle "Av. Anáhuac" :numero "S/N" :codigo_postal "21220"
+    :lat 32.6450 :lng -115.4100
+    :recamaras 0 :banos 0 :medio_banos 0.0 :estacionamientos 0
+    :metros_construccion 0.0 :metros_terreno 500.0
+    :estatus "disponible" :agente_id 2
+    :fecha_publicacion (date-str-in-days -35) :fecha_alta (date-str-in-days -40)
+    :notas "Escritura libre, sin gravámenes."}
+
+   {:id 6 :titulo "Local comercial en Josefa Ortiz de Dominguez"
+    :descripcion "Local de esquina con vidriera, ideal para tienda o cafetería."
+    :tipo "local" :operacion "renta" :precio 22000.0 :moneda "MXN"
+    :estado_id estado-id :ciudad "Mexicali" :colonia "Josefa Ortiz de Dominguez"
+    :calle "Calle Juárez" :numero "310" :codigo_postal "21220"
+    :lat 32.6400 :lng -115.4500
+    :recamaras 0 :banos 1 :medio_banos 0.0 :estacionamientos 2
+    :metros_construccion 85.0 :metros_terreno 85.0 :antiguedad_anios 15
+    :estatus "reservado" :agente_id 3
+    :fecha_publicacion (date-str-in-days -15) :fecha_alta (date-str-in-days -20)
+    :notas "Anticipo de 2 meses de renta para apartar."}])
+
+(defn propiedad-imagenes-rows []
+  [{:id 1  :propiedad_id 1 :imagen "propiedad_1_fachada.png"  :descripcion "Fachada"     :orden 1 :principal "T"}
+   {:id 2  :propiedad_id 1 :imagen "propiedad_1_interior.png" :descripcion "Interior"    :orden 2 :principal "F"}
+   {:id 3  :propiedad_id 2 :imagen "propiedad_2_fachada.png"  :descripcion "Fachada"     :orden 1 :principal "T"}
+   {:id 4  :propiedad_id 2 :imagen "propiedad_2_interior.png" :descripcion "Sala"        :orden 2 :principal "F"}
+   {:id 5  :propiedad_id 3 :imagen "propiedad_3_fachada.png"  :descripcion "Fachada"     :orden 1 :principal "T"}
+   {:id 6  :propiedad_id 3 :imagen "propiedad_3_interior.png" :descripcion "Andén"       :orden 2 :principal "F"}
+   {:id 7  :propiedad_id 4 :imagen "propiedad_4_fachada.png"  :descripcion "Fachada"     :orden 1 :principal "T"}
+   {:id 8  :propiedad_id 4 :imagen "propiedad_4_interior.png" :descripcion "Jardín"      :orden 2 :principal "F"}
+   {:id 9  :propiedad_id 5 :imagen "propiedad_5_fachada.png"  :descripcion "Terreno"     :orden 1 :principal "T"}
+   {:id 10 :propiedad_id 5 :imagen "propiedad_5_interior.png" :descripcion "Vista"       :orden 2 :principal "F"}
+   {:id 11 :propiedad_id 6 :imagen "propiedad_6_fachada.png"  :descripcion "Vidriera"    :orden 1 :principal "T"}
+   {:id 12 :propiedad_id 6 :imagen "propiedad_6_interior.png" :descripcion "Interior"    :orden 2 :principal "F"}])
+
+(defn citas-rows []
+  [{:id 1 :cliente_id 1 :propiedad_id 1 :agente_id 1 :fecha (date-str-in-days -10) :hora "11:00" :estatus "realizada"  :notas "Le gustó la cochera y el patio."       :fecha_creacion (date-str-in-days -12)}
+   {:id 2 :cliente_id 2 :propiedad_id 2 :agente_id 2 :fecha (date-str-in-days -3)  :hora "16:00" :estatus "realizada"  :notas "Entrega de llaves del departamento."     :fecha_creacion (date-str-in-days -5)}
+   {:id 3 :cliente_id 4 :propiedad_id 5 :agente_id 2 :fecha (date-str-in-days 0)   :hora "12:30" :estatus "programada" :notas "Visitar el terreno antes de ofertar."    :fecha_creacion (date-str-in-days -2)}
+   {:id 4 :cliente_id 3 :propiedad_id 4 :agente_id 3 :fecha (date-str-in-days 2)   :hora "10:00" :estatus "confirmada" :notas "Firma de escritura con el notario."     :fecha_creacion (date-str-in-days -6)}
+   {:id 5 :cliente_id 5 :propiedad_id 6 :agente_id 3 :fecha (date-str-in-days 5)   :hora "17:00" :estatus "programada" :notas "Mostrar la vidriera y el andén."         :fecha_creacion (date-str-in-days -1)}])
+
+(defn ofertas-rows []
+  [{:id 1 :propiedad_id 1 :cliente_id 1 :monto 3100000.0 :moneda "MXN" :fecha_oferta (date-str-in-days -8)  :estatus "pendiente" :notas "Oferta con enganche del 30%."}
+   {:id 2 :propiedad_id 4 :cliente_id 3 :monto 2750000.0 :moneda "MXN" :fecha_oferta (date-str-in-days -45) :estatus "aceptada"  :notas "Se aceptó contraoferta del vendedor."}
+   {:id 3 :propiedad_id 5 :cliente_id 4 :monto 1600000.0 :moneda "MXN" :fecha_oferta (date-str-in-days -20) :estatus "rechazada" :notas "El vendedor no baja de 1,750,000."}
+   {:id 4 :propiedad_id 6 :cliente_id 5 :monto 20000.0   :moneda "MXN" :fecha_oferta (date-str-in-days -5)  :estatus "aceptada"  :notas "Renta mensual ofrecida por el local."}])
+
+(defn contratos-rows []
+  [{:id 1 :propiedad_id 4 :cliente_id 3 :agente_id 3 :tipo "venta" :monto 2890000.0 :moneda "MXN"
+    :fecha_inicio (date-str-in-days -35) :fecha_fin (date-str-in-days -5) :deposito nil
+    :estatus "finalizado" :notas "Escritura firmada ante notario." :fecha_creacion (date-str-in-days -40)}
+   {:id 2 :propiedad_id 2 :cliente_id 2 :agente_id 2 :tipo "renta" :monto 14500.0 :moneda "MXN"
+    :fecha_inicio (date-str-in-days -90) :fecha_fin (date-str-in-days 275) :deposito 14500.0
+    :estatus "activo" :notas "Contrato anual con renovación automática." :fecha_creacion (date-str-in-days -95)}
+   {:id 3 :propiedad_id 6 :cliente_id 5 :agente_id 3 :tipo "renta" :monto 22000.0 :moneda "MXN"
+    :fecha_inicio (date-str-in-days 10) :fecha_fin (date-str-in-days 375) :deposito 22000.0
+    :estatus "borrador" :notas "Reservado a la espera del anticipo." :fecha_creacion (date-str-in-days -4)}])
+
+(defn pagos-rows []
+  [{:id 1 :contrato_id 1 :fecha (date-str-in-days -35) :monto 1445000.0 :concepto "enganche"  :estatus "pagado"    :referencia "SPEI-482913" :notas "50% del precio de venta."   :fecha_pago (date-str-in-days -35)}
+   {:id 2 :contrato_id 2 :fecha (date-str-n-months-ago 3 15) :monto 14500.0 :concepto "deposito" :estatus "pagado" :referencia "SPEI-105522" :notas "Depósito en garantía."       :fecha_pago (date-str-n-months-ago 3 15)}
+   {:id 3 :contrato_id 2 :fecha (date-str-n-months-ago 3 15) :monto 14500.0 :concepto "renta"   :estatus "pagado"    :referencia "SPEI-105523" :notas "Primer mes de renta."        :fecha_pago (date-str-n-months-ago 3 15)}
+   {:id 4 :contrato_id 2 :fecha (date-str-n-months-ago 2 15) :monto 14500.0 :concepto "renta"   :estatus "pagado"    :referencia "SPEI-117740" :notas nil                         :fecha_pago (date-str-n-months-ago 2 15)}
+   {:id 5 :contrato_id 2 :fecha (date-str-n-months-ago 1 15) :monto 14500.0 :concepto "renta"   :estatus "pagado"    :referencia "SPEI-128891" :notas nil                         :fecha_pago (date-str-n-months-ago 1 15)}
+   {:id 6 :contrato_id 2 :fecha (date-str-in-days 5) :monto 14500.0 :concepto "renta" :estatus "pendiente" :referencia nil :notas "Próximo pago de renta."}
+   {:id 7 :contrato_id 3 :fecha (date-str-in-days 10) :monto 44000.0 :concepto "deposito" :estatus "pendiente" :referencia nil :notas "Anticipo de 2 meses para apartar el local."}])
+
+(def ^:private realstate-clear-order
+  "Hijos antes que padres para que no fallen las foreign keys."
+  ["pagos" "contratos" "ofertas" "citas" "propiedad_imagenes" "propiedades" "agentes" "clientes"])
+
+(defn- realstate-seed-plan
+  "Orden de inserción: padres primero. `estados` no entra: lo siembra la migración 100."
+  [conn]
+  [{:table "agentes" :rows (agentes-rows)}
+   {:table "clientes" :rows (clientes-rows)}
+   {:table "propiedades" :rows (propiedades-rows (estado-id conn "BCN"))}
+   {:table "propiedad_imagenes" :rows (propiedad-imagenes-rows)}
+   {:table "citas" :rows (citas-rows)}
+   {:table "ofertas" :rows (ofertas-rows)}
+   {:table "contratos" :rows (contratos-rows)}
+   {:table "pagos" :rows (pagos-rows)}])
+
+(defn seed-realstate
+  "Usage:
+   - lein seed-realstate
+   - lein seed-realstate localdb
+   - lein seed-realstate pg
+
+   Seeds demo data for the real state tables (Mexicali, B.C.) with dates
+   relative to today. Clears only the real state tables first; `estados` and
+   `users` are left untouched."
+  [& args]
+  (let [token (first args)
+        conn  (choose-conn-key token)
+        dbspec (get crud/dbs conn)
+        sp (:subprotocol dbspec)]
+    (println (format "[database] Seeding real state on connection: %s (subprotocol=%s)" (name conn) sp))
+    (doseq [table realstate-clear-order]
+      (clear-table table :conn conn))
+    (doseq [{:keys [table rows]} (realstate-seed-plan conn)]
+      (insert-rows table rows :conn conn))
+    (println "[database] Generating placeholder images for properties...")
+    (seed-placeholder-images! (propiedad-imagenes-rows) "propiedad_imagenes" :imagen)
+    (println "[database] Real state seed completed.")))
 
 (defn database
   "Usage:

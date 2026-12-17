@@ -1,0 +1,31 @@
+{:entity :estados
+ :title "Estados"
+ :table "estados"
+ :connection :default
+ :rights ["U" "A" "S"]
+ :mode :parameter-driven
+ :menu-order 999
+ :menu-icon "bi bi-table"
+
+ :fields [{:id :id :label "ID" :type :hidden}
+          {:id :codigo :label "Codigo" :type :text :required? true :placeholder "Codigo..."}
+          {:id :nombre :label "Nombre" :type :text :required? true :placeholder "Nombre..."}]
+
+ :queries {:list "SELECT * FROM estados ORDER BY id DESC"
+           :get "SELECT * FROM estados WHERE id = ?"}
+
+ :actions {:new true :edit true :delete true}
+
+ :hooks {:before-load :re.hooks.estados/before-load
+         :after-load :re.hooks.estados/after-load
+         :before-save :re.hooks.estados/before-save
+         :after-save :re.hooks.estados/after-save
+         :before-delete :re.hooks.estados/before-delete
+         :after-delete :re.hooks.estados/after-delete}
+
+ :subgrids [{:entity :propiedades
+             :title "Propiedades"
+             :foreign-key :estado_id
+             :icon "bi bi-list-ul"
+             :label "Propiedades"
+             :relationship-type :one-to-many}]}

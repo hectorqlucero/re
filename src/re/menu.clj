@@ -25,6 +25,7 @@
 (def custom-nav-links
   "Custom navigation links (non-dropdown, not entity-based)"
   [["/" :nav/home nil 0 "bi bi-house"]
+   ["/panel" "PANEL" "U" 5 "bi bi-speedometer2"]
    ["/dashboard" "DASHBOARD" "U" 10 "bi bi-speedometer2"]])
 
 ;; Custom dropdown menus (not entity-based).
@@ -49,7 +50,13 @@
     :label "Reportes"
     :order 30
     :icon "bi bi-printer"
-    :items [["/reports/audit-log" "Auditoría" "U" 40 "bi bi-journal-text"]
+    :items [["/reports/propiedades" "Propiedades" "U" 10 "bi bi-house"]
+            ["/reports/clientes" "Clientes" "U" 15 "bi bi-people"]
+            ["/reports/citas" "Citas" "U" 20 "bi bi-calendar2-week"]
+            ["/reports/ofertas" "Ofertas" "U" 25 "bi bi-tags"]
+            ["/reports/contratos" "Contratos" "U" 30 "bi bi-file-earmark-text"]
+            ["/reports/pagos" "Pagos" "U" 35 "bi bi-cash-coin"]
+            ["/reports/audit-log" "Auditoría" "U" 40 "bi bi-journal-text"]
             ["/reports/users" "Usuarios" "A" 50 "bi bi-people"]]}})
 
 (def custom-dropdown-items

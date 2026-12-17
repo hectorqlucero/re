@@ -1,0 +1,33 @@
+{:entity :ofertas
+ :title "Ofertas"
+ :table "ofertas"
+ :connection :default
+ :rights ["U" "A" "S"]
+ :mode :parameter-driven
+ :menu-order 999
+ :menu-hidden true
+ :menu-icon "bi bi-table"
+
+ :fields [{:id :id :label "ID" :type :hidden}
+          {:id :propiedad_id :label "Propiedad" :type :hidden}
+          {:id :cliente_id :label "Cliente" :type :hidden}
+          {:id :monto :label "Monto" :type :decimal :required? true}
+          {:id :moneda :label "Moneda" :type :text :placeholder "Moneda..."}
+          {:id :fecha_oferta :label "Fecha Oferta" :type :date}
+          {:id :estatus :label "Estatus" :type :select :options [{:value "pendiente" :label "Pendiente"}
+                                                                 {:value "aceptada" :label "Aceptada"}
+                                                                 {:value "rechazada" :label "Rechazada"}
+                                                                 {:value "contrapropuesta" :label "Contra Propuesta"}]}
+          {:id :notas :label "Notas" :type :textarea :placeholder "Notas..."}]
+
+ :queries {:list "SELECT * FROM ofertas ORDER BY id DESC"
+           :get "SELECT * FROM ofertas WHERE id = ?"}
+
+ :actions {:new true :edit true :delete true}
+
+ :hooks {:before-load :re.hooks.ofertas/before-load
+         :after-load :re.hooks.ofertas/after-load
+         :before-save :re.hooks.ofertas/before-save
+         :after-save :re.hooks.ofertas/after-save
+         :before-delete :re.hooks.ofertas/before-delete
+         :after-delete :re.hooks.ofertas/after-delete}}

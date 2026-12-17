@@ -29,6 +29,7 @@ Los editores de migración (BD) se leen del config `:connections`.
 | `lein rollback` | Revierte la última migración aplicada |
 | `lein database [localdb\|pg\|mysql]` | Siembra los **usuarios del sistema** en la BD indicada (default `mysql`; `pg`/`:pg` = postgres, `localdb` = sqlite) |
 | `lein seed-non-users [localdb]` | Siembra el **demo** (todo menos usuarios) |
+| `lein seed-realstate [localdb]` | Siembra el **demo de inmobiliaria** (Mexicali, B.C.; fechas relativas a hoy) |
 | `lein setup-demo` | Todo en un JVM: migrate + usuarios + demo |
 | `lein setup-ai-db` | Todo en un JVM: migrate + usuarios (proyectos IA) |
 | `lein convert-migrations [mysql\|postgresql]` | Convierte las migraciones SQLite para otro motor |

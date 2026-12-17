@@ -51,6 +51,7 @@ Cuatro puntos de personalización:
 ;; Enlaces sueltos
 (def custom-nav-links
   [["/"          :nav/home nil 0 "bi bi-house"]
+   ["/panel"     "PANEL"    "U"  5 "bi bi-speedometer2"]
    ["/dashboard" "DASHBOARD" "U" 10 "bi bi-speedometer2"]])
 
 ;; Desplegable nuevo

@@ -89,8 +89,8 @@
 
  ;; --- Application Settings ---
  :uploads      "./uploads/re/"
- :site-name    "re"
- :company-name "re"
+ :site-name    "Real State"
+ :company-name "Lucero Systems"
  :port         3000
  :tz           "US/Pacific"
  :base-url     "http://localhost:3000/"
@@ -105,8 +105,8 @@
                        :document ["doc" "docx" "txt" "odt"]}
 
  ;; --- Email Settings ---
- :email-host "change_me" ; smtp.provider.com
+ :email-host "smtp.fastmail.com" ; smtp.provider.com
  :email-port 465
- :email-user "change_me" ; joeblo@server.com
- :email-passwd "change_me" ; The email provider password
+ :email-user "hectorqlucero@fastmail.com" ; joeblo@server.com
+ :email-passwd "4h2m947f43995c92" ; The email provider password
  :email-ssl true}

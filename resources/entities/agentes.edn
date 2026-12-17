@@ -1,0 +1,49 @@
+{:entity :agentes
+ :title "Agentes"
+ :table "agentes"
+ :connection :default
+ :rights ["U" "A" "S"]
+ :mode :parameter-driven
+ :menu-order 999
+ :menu-icon "bi bi-table"
+
+ :fields [{:id :id :label "ID" :type :hidden}
+          {:id :user_id :label "User" :type :fk :fk :users :fk-field [:firstname :lastname] :fk-can-create? true :hidden-in-grid? true}
+          {:id :user_lastname :label "User" :type :text :grid-only? true}
+          {:id :nombre :label "Nombre" :type :text :required? true :placeholder "Nombre..."}
+          {:id :email :label "Email" :type :email :placeholder "user@example.com"}
+          {:id :telefono :label "Telefono" :type :text :placeholder "Telefono..."}
+          {:id :activo :label "Activo" :type :radio :options [{:id "activoT" :value "T" :label "Activo"}
+                                                              {:id "activoF" :value "F" :label "Inactivo"}]}
+          {:id :fecha_ingreso :label "Fecha Ingreso" :type :date}]
+
+ :queries {:list "SELECT age.*, use.lastname as user_lastname FROM agentes age LEFT JOIN users use ON age.user_id = use.id ORDER BY age.id DESC"
+           :get "SELECT * FROM agentes WHERE id = ?"}
+
+ :actions {:new true :edit true :delete true}
+
+ :hooks {:before-load :re.hooks.agentes/before-load
+         :after-load :re.hooks.agentes/after-load
+         :before-save :re.hooks.agentes/before-save
+         :after-save :re.hooks.agentes/after-save
+         :before-delete :re.hooks.agentes/before-delete
+         :after-delete :re.hooks.agentes/after-delete}
+
+ :subgrids [{:entity :citas
+             :title "Citas"
+             :foreign-key :agente_id
+             :icon "bi bi-list-ul"
+             :label "Citas"
+             :relationship-type :one-to-many}
+            {:entity :contratos
+             :title "Contratos"
+             :foreign-key :agente_id
+             :icon "bi bi-list-ul"
+             :label "Contratos"
+             :relationship-type :one-to-many}
+            {:entity :propiedades
+             :title "Propiedades"
+             :foreign-key :agente_id
+             :icon "bi bi-list-ul"
+             :label "Propiedades"
+             :relationship-type :one-to-many}]}

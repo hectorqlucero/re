@@ -12,6 +12,7 @@ Definidos en `project.clj` de cada proyecto:
 | `rollback` | `re.migrations/rollback` | Revierte la última migración |
 | `database [localdb\|pg\|:pg\|mysql]` | `re.models.cdb/database` | Siembra usuarios del sistema (default: mysql) |
 | `seed-non-users [localdb\|pg]` | `re.models.cdb/seed-non-users` | Siembra todo menos usuarios (demo) |
+| `seed-realstate [localdb\|pg]` | `re.models.cdb/seed-realstate` | Siembra el demo de inmobiliaria: agentes, clientes, propiedades, imágenes, citas, ofertas, contratos y pagos en Mexicali, B.C., con fechas relativas a hoy (no toca `estados` ni `users`) |
 | `setup-demo` | `re.db.setup` | migrate + usuarios + demo en un JVM |
 | `setup-ai-db` | `re.db.setup-ai` | migrate + usuarios (proyectos IA) |
 | `scaffold [..]` | `re.engine.scaffold` | Genera entidades desde la BD (ver [14-scaffold.md](14-scaffold.md)) |

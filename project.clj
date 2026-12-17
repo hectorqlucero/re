@@ -60,6 +60,10 @@
             ;;   lein seed-non-users pg
             ;;   lein seed-non-users localdb
             "seed-non-users" ["run" "-m" "re.models.cdb/seed-non-users" "--"]
+            ;; Seed real state demo data (Mexicali, B.C.; dates relative to today)
+            ;;   lein seed-realstate
+            ;;   lein seed-realstate localdb
+            "seed-realstate" ["run" "-m" "re.models.cdb/seed-realstate" "--"]
             ;; Combined DB setup (migrate + users + demo seed) in a single JVM
             "setup-demo" ["run" "-m" "re.db.setup" "--"]
             ;; Combined DB setup (migrate + users) for AI-generated projects

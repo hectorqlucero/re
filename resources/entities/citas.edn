@@ -1,0 +1,35 @@
+{:entity :citas
+ :title "Citas"
+ :table "citas"
+ :connection :default
+ :rights ["U" "A" "S"]
+ :mode :parameter-driven
+ :menu-order 999
+ :menu-hidden true
+ :menu-icon "bi bi-table"
+
+ :fields [{:id :id :label "ID" :type :hidden}
+          {:id :cliente_id :label "Cliente" :type :hidden}
+          {:id :propiedad_id :label "Propiedad" :type :fk :fk :propiedades :fk-field [:titulo] :fk-can-create? true :hidden-in-grid? true}
+          {:id :propiedad_titulo :label "Propiedad" :type :text :grid-only? true}
+          {:id :agente_id :label "Agente" :type :fk :fk :agentes :fk-field [:nombre] :fk-can-create? true :hidden-in-grid? true}
+          {:id :agente_nombre :label "Agente" :type :text :grid-only? true}
+          {:id :fecha :label "Fecha" :type :date :required? true}
+          {:id :hora :label "Hora" :type :time}
+          {:id :estatus :label "Estatus" :type :select :options [{:value "programada" :label "Programada"}
+                                                                 {:value "confirmada" :label "Confirmada"}
+                                                                 {:value "realizada" :label "Realizada"}]}
+          {:id :notas :label "Notas" :type :textarea :placeholder "Notas..."}
+          {:id :fecha_creacion :label "Fecha Creacion" :type :hidden}]
+
+ :queries {:list "SELECT cit.*, age.nombre as agente_nombre, pro.titulo as propiedad_titulo FROM citas cit LEFT JOIN agentes age ON cit.agente_id = age.id LEFT JOIN propiedades pro ON cit.propiedad_id = pro.id ORDER BY cit.id DESC"
+           :get "SELECT * FROM citas WHERE id = ?"}
+
+ :actions {:new true :edit true :delete true}
+
+ :hooks {:before-load :re.hooks.citas/before-load
+         :after-load :re.hooks.citas/after-load
+         :before-save :re.hooks.citas/before-save
+         :after-save :re.hooks.citas/after-save
+         :before-delete :re.hooks.citas/before-delete
+         :after-delete :re.hooks.citas/after-delete}}

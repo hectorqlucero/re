@@ -1,0 +1,37 @@
+{:entity :pagos
+ :title "Pagos"
+ :table "pagos"
+ :connection :default
+ :rights ["U" "A" "S"]
+ :mode :parameter-driven
+ :menu-order 999
+ :menu-hidden true
+ :menu-icon "bi bi-table"
+
+ :fields [{:id :id :label "ID" :type :hidden}
+          {:id :contrato_id :label "Contrato" :type :hidden}
+          {:id :fecha :label "Fecha" :type :date}
+          {:id :monto :label "Monto" :type :decimal :required? true}
+          {:id :concepto :label "Concepto" :type :select :options [{:value "renta" :label "Renta"}
+                                                                   {:value "mantenimiento" :label "Mantenimiento"}
+                                                                   {:value "deposito" :label "Deposito"}
+                                                                   {:value "venta" :label "Venta"}
+                                                                   {:value "comision" :label "Comision"}]}
+          {:id :estatus :label "Estatus" :type :select :options [{:value "pendiente" :label "Pendiente"}
+                                                                 {:value "pagado" :label "Pagado"}
+                                                                 {:value "vencido" :label "Vencido"}]}
+          {:id :referencia :label "Referencia" :type :text :placeholder "Referencia..."}
+          {:id :notas :label "Notas" :type :textarea :placeholder "Notas..."}
+          {:id :fecha_pago :label "Fecha Pago" :type :date}]
+
+ :queries {:list "SELECT * FROM pagos ORDER BY id DESC"
+           :get "SELECT * FROM pagos WHERE id = ?"}
+
+ :actions {:new true :edit true :delete true}
+
+ :hooks {:before-load :re.hooks.pagos/before-load
+         :after-load :re.hooks.pagos/after-load
+         :before-save :re.hooks.pagos/before-save
+         :after-save :re.hooks.pagos/after-save
+         :before-delete :re.hooks.pagos/before-delete
+         :after-delete :re.hooks.pagos/after-delete}}

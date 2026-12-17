@@ -1,10 +1,6 @@
 /target
 /classes
 /uploads
-/db/*.sqlite
-/db/*.sqlite3
-/db/*.db
-/db/seed.sql
 /checkouts
 resources/private/app-config.edn
 profiles.clj
