@@ -1,0 +1,112 @@
+{:app {:session-timeout 28800                    ; 8 hours in seconds
+       :default-locale :es
+       :cookie-name "LS"
+       :max-file-size-mb 5
+       :grid-display-limit 7
+       :max-field-description-length 100
+       :pagination-size 25}
+
+ :database {:error-codes
+            {:postgres {:unique "23505"
+                        :fk "23503"
+                        :not-null "23502"
+                        :check "23514"
+                        :too-long "22001"}
+             :mysql {:unique 1062
+                     :fk 1451
+                     :not-null 1048
+                     :too-long 1406}
+             :sqlite {:unique "UNIQUE constraint failed"
+                      :fk "foreign key constraint failed"
+                      :not-null "NOT NULL constraint failed"
+                      :too-long "too long"}}
+            :connection-params
+            {:mysql {:use-ssl false
+                     :server-timezone "UTC"
+                     :zero-date-time-behavior "CONVERT_TO_NULL"}
+             :postgres {:sslmode "disable"}
+             :sqlite {}}}
+
+ :ui {:themes ["cerulean" "cosmo" "cyborg" "darkly" "flatly"
+               "journal" "litera" "lumen" "lux" "materia" "minty"
+               "morph" "pulse" "quartz" "sandstone" "simplex" "sketchy"
+               "slate" "solar" "spacelab" "superhero" "united" "vapor"
+               "yeti" "lumen"]
+      :default-theme "sandstone"
+      :assets {:base-path "/assets"
+               :logo "/images/logo.png"
+               :placeholder "/images/placeholder_profile.png"
+               :thumbnail-width 42
+               :thumbnail-height 32}}
+
+ :security {:csrf-token-name "anti-forgery-token"
+            :ajax-header "x-requested-with"
+            ;; SECRETO DE SESION: este valor es SOLO una plantilla.
+            ;; El scaffold reemplaza ":session-secret-key rs-session-key"
+            ;; con un secreto aleatorio por proyecto, y el runtime NUNCA
+            ;; firma cookies con un valor publico (si llegara este valor,
+            ;; genera uno aleatorio efimero y avisa). Para sesiones
+            ;; estables en produccion define la variable de entorno
+            ;; CGEN_SESSION_SECRET (recomendado) o private/config.clj.
+            :session-secret-key "-DY5GwmOVawJ1aGCb1d9prehZcE9Uezk-FYWcGpUNJw"
+            :allowed-file-types ["image/jpeg" "image/png" "image/gif" "application/pdf"]
+            :max-login-attempts 5
+            :lockout-duration 900}
+
+ :routes {:login "/home/login"
+          :logout "/home/logoff"
+          :password-change "/change/password"
+          :admin-prefix "/admin"
+          :api-prefix "/api"
+          :upload-prefix "/uploads"}
+
+ :roles {:hierarchy ["S" "A" "U"]              ; System > Admin > User
+         :labels {"S" "System"
+                  "A" "Administrator"
+                  "U" "User"}
+         :permissions {:S [:all]
+                       :A [:create :read :update :delete]
+                       :U [:read]}}
+
+ :connections {:mysql {:db-type   "mysql"
+                       :db-class  "com.mysql.cj.jdbc.Driver"
+                       :db-name   "//localhost:3306/re"
+                       :db-user   "root"
+                       :db-pwd    "change_me"}
+               :sqlite {:db-type   "sqlite"
+                        :db-class  "org.sqlite.JDBC"
+                        :db-name   "db/re.sqlite"}
+               :postgres {:db-type   "postgresql"
+                          :db-class  "org.postgresql.Driver"
+                          :db-name   "//localhost:5432/re"
+                          :db-user   "postgres"
+                          :db-pwd    "change_me"}
+               :main :sqlite        ; Used for migrations (lein migrate)
+               :default :sqlite     ; Used by the application
+               :db :mysql           ; MySQL connection reference
+               :pg :postgres        ; PostgreSQL connection reference
+               :localdb :sqlite}    ; SQLite connection reference
+
+ ;; --- Application Settings ---
+ :uploads      "./uploads/re/"
+ :site-name    "re"
+ :company-name "re"
+ :port         3000
+ :tz           "US/Pacific"
+ :base-url     "http://localhost:3000/"
+ :img-url      "http://localhost:3000/uploads/"
+ :path         "/uploads/"
+
+ ;; --- File Upload Settings ---
+ :max-upload-mb 5
+ :allowed-image-exts ["jpg" "jpeg" "png" "gif" "bmp" "webp"]
+ :allowed-upload-exts {:file ["jpg" "jpeg" "png" "gif" "bmp" "webp"]
+                       :pdf ["pdf"]
+                       :document ["doc" "docx" "txt" "odt"]}
+
+ ;; --- Email Settings ---
+ :email-host "change_me" ; smtp.provider.com
+ :email-port 465
+ :email-user "change_me" ; joeblo@server.com
+ :email-passwd "change_me" ; The email provider password
+ :email-ssl true}

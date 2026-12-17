@@ -1,0 +1,2 @@
+#!/usr/bin/env fish
+tail -n 100 -F target/cgen-dev.log

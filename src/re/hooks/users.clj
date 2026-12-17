@@ -1,0 +1,39 @@
+(ns re.hooks.users)
+
+;; Convención de argumentos de los hooks (lo que recibe cada uno):
+;;   params  - query params (before-load y after-load) o el registro del
+;;             formulario a guardar (before-save)
+;;   rows    - los registros devueltos por la consulta (after-load)
+;;   row     - el registro recién guardado (after-save) o el registro que
+;;             existía en la BD antes del borrado (before/after-delete)
+;;   id      - el id del registro que se está borrando (before/after-delete)
+;;   result  - resultado de la operación en la BD (after-save / after-delete)
+;;
+;; Ejemplo breve:
+;;   (before-save {:nombre "Ana" :password "clave"})
+;;     -> el mismo mapa, con :password ya encriptada (o igual si no hay cambios)
+;;   (after-load rows params)
+;;     -> las filas tal cual
+;;   (after-save row result)
+;;     -> el retorno se ignora: solo lógica extra (log, avisos, etc.),
+;;        no para cambiar el resultado del guardado
+;;   (before-delete id row)
+;;     -> el retorno se ignora: revisión previa (avisa, chequea permisos);
+;;        si necesitas impedir el borrado, lanza una excepción
+;;   (after-delete id row result)
+;;     -> el retorno se ignora: solo lógica extra (log, avisos, etc.)
+
+(defn before-load [params]
+  params)
+
+(defn after-load [rows params]
+  rows)
+
+(defn before-save [params]
+  params)
+
+(defn after-save [row result])
+
+(defn before-delete [id row])
+
+(defn after-delete [id row result])
